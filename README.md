@@ -58,18 +58,47 @@ Se a terceira variável for **consequência** do tratamento (mediador) ou **efei
 
 ## 6. Simulação em R
 
-Passos:
-1. Simular `gravidade` (binária) com P(grave) conhecida.
-2. Simular `tratamento` dependente de `gravidade` (A mais usado nos graves).
-3. Simular `sucesso` dependente de `tratamento` e `gravidade`, com efeito verdadeiro de A **conhecido**.
-4. Ajustar `glm(sucesso ~ tratamento, family = binomial)` (bruto) e `glm(sucesso ~ tratamento + gravidade, ...)` (ajustado).
-5. Comparar os dois coeficientes com o efeito verdadeiro usado na simulação.
+Notebook: [`R/01_simulacao.ipynb`](R/01_simulacao.ipynb) (semente `2027`, n = 20.000).
 
-> TODO: `R/01_simulacao.R` e `R/02_modelos.R`.
+Passos, sempre gerando a causa antes do efeito (mesma ordem do DAG):
+
+1. **Gravidade** (confundidor): 50% de casos graves.
+2. **Tratamento**, dependente da gravidade: `logit P(A) = -1,1 + 2,2·grave` → P(A) = 0,25 nos leves e 0,75 nos graves.
+3. **Sucesso**, dependente de tratamento e gravidade: `logit P(sucesso) = 1,9 + 0,5·A − 1,5·grave`.
+   - Efeito **verdadeiro** de A: OR = e^0,5 ≈ **1,65** (conhecido de antemão).
+4. Comparar `glm(sucesso ~ trat_A)` (bruto) com `glm(sucesso ~ trat_A + grave)` (ajustado).
+
+**Checagem de vazamento / argumento circular:** `grave` é medida antes do tratamento e `sucesso` é gerado por último, sem alimentar nenhuma outra variável. Logo, ajustar por `grave` é legítimo.
 
 ## 7. Resultados
 
-> TODO: tabela com OR bruto, OR ajustado e efeito verdadeiro. Gráfico estratificado em `figuras/`.
+![Paradoxo de Simpson](figuras/grafico_simpson.png)
+
+**Taxa de sucesso**
+
+| | Tratamento A | Tratamento B | Quem vence |
+|---|---|---|---|
+| Leve | 0,925 | 0,878 | A |
+| Grave | 0,708 | 0,596 | A |
+| **Total** | **0,763** | **0,808** | **B** |
+
+A vence nos dois estratos e perde no total: paradoxo de Simpson.
+
+**Origem do confundimento:** 74,3% dos pacientes de A eram graves, contra 24,8% dos de B.
+
+**Odds ratio de A vs B**
+
+| Estimativa | OR |
+|---|---|
+| Bruto | 0,77 |
+| Ajustado por gravidade | 1,66 |
+| Verdadeiro (simulação) | 1,65 |
+
+**Padronização** (peso de graves = 0,495): A = 0,817 e B = 0,738.
+
+**Leitura:** o modelo bruto sugere que A é pior (OR < 1). Ajustando pela gravidade, o modelo recupera o efeito verdadeiro com erro de 0,01.
+
+**Nota:** o OR é *não-colapsável*: mesmo sem confundimento, o OR bruto e o ajustado podem diferir. Aqui a maior parte da diferença (0,77 vs 1,66) vem do confundimento.
 
 ## 8. App/painel mínimo
 
@@ -88,9 +117,10 @@ Passos:
 ciclo-01-confundimento/
 ├── README.md
 ├── R/
+│   └── 01_simulacao.ipynb
 ├── dados/        # só dados simulados
 ├── figuras/
-└── app/
+└── app/          # a criar
 ```
 
 ## Referências
