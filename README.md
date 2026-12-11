@@ -36,8 +36,9 @@ Desfecho: sucesso do tratamento.
 
 Depois do ajuste, a ordem do total se inverte e fica coerente com os estratos.
 
-> Refazer as contas à mão no caderno e anexar uma foto ou transcrição aqui.
-> ![Padronização](figuras/padronizacao_manual.png
+**Conferido no Colab (R):** a taxa bruta dá A = 78,0% e B = 82,6% (diferença de −4,6 p.p., B parece melhor). Padronizando pela mesma mistura de pedras (51% pequenas, 49% grandes), A = 83,3% e B = 77,9% (diferença de +5,4 p.p., A é melhor). O sinal da diferença inverte: é o paradoxo de Simpson.
+
+![Padronização](figuras/padronizacao_manual.PNG)
 
 ## 4. DAG
 
