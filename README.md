@@ -102,8 +102,6 @@ A vence nos dois estratos e perde no total: paradoxo de Simpson.
 
 **Nota:** o OR é *não-colapsável*: mesmo sem confundimento, o OR bruto e o ajustado podem diferir. Aqui a maior parte da diferença (0,77 vs 1,66) vem do confundimento.
 
-## 8. App/painel mínimo
-
 ## 8. App interativo
 
 **[Abrir o app](https://davimatfacil.github.io/ciclo-01-confundimento/)**: mexa na força do confundimento e veja o paradoxo de Simpson aparecer. Com o controle em 0 (sem confundimento) o paradoxo some. Ele aparece a partir de cerca de 1,4 e fica mais forte conforme o valor sobe.
