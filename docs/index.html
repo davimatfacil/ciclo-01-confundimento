@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paradoxo de Simpson ao vivo</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;
+      --A:#2563eb;--B:#f59e0b;--ok:#16a34a;--bad:#dc2626;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+     font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+.hero{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);color:#fff;padding:28px 40px;}
+.tag{display:inline-block;background:rgba(255,255,255,.14);border-radius:999px;padding:3px 12px;font-size:12px;margin-bottom:10px}
+.hero h1{margin:0;font-size:26px;letter-spacing:-.3px}
+.hero p{margin:6px 0 0;color:#cbd5e1;font-size:14px}
+.layout{display:grid;grid-template-columns:320px 1fr;gap:24px;padding:24px 40px;max-width:1200px;margin:0 auto}
+@media(max-width:900px){.layout{grid-template-columns:1fr;padding:16px}.hero{padding:22px 16px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;
+      box-shadow:0 1px 3px rgba(15,23,42,.06);margin-bottom:20px}
+.card h3{margin:0 0 14px;font-size:15px}
+label{display:flex;justify-content:space-between;font-size:13.5px;font-weight:600;margin-top:6px}
+label output{color:var(--A);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--A);margin:8px 0 2px}
+.hint{color:var(--mut);font-size:12.5px;line-height:1.5;margin:4px 0 16px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:8px;
+       padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--A);color:var(--A)}
+button.primary{background:var(--A);color:#fff;border-color:var(--A)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
+@media(max-width:700px){.kpis{grid-template-columns:1fr}}
+.kpi{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--line);
+     border-radius:14px;padding:16px 18px;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+.kpi small{color:var(--mut);font-size:12.5px}
+.kpi div{font-size:30px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.k1{border-top-color:var(--B)}.k2{border-top-color:var(--A)}.k3{border-top-color:var(--ok)}
+.head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.head h3{margin:0}
+.badge{padding:8px 16px;border-radius:999px;font-weight:600;font-size:14px;transition:background .3s,color .3s}
+.on{background:#fee2e2;color:var(--bad)}.off{background:#dcfce7;color:var(--ok)}
+svg{width:100%;height:auto;display:block}
+svg rect.bar{transition:y .35s ease,height .35s ease}
+svg text{font-family:inherit}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums}
+th{color:var(--mut);font-size:12.5px}
+.explain{font-size:13.5px;color:#334155;line-height:1.6;margin:10px 0 0}
+.footer{color:var(--mut);font-size:12px;padding:0 40px 28px;max-width:1200px;margin:0 auto}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="tag">Ciclo 01 · Projetos quinzenais 2027</div>
+  <h1>Confundimento e Paradoxo de Simpson</h1>
+  <p>Mexa nos controles e veja a associação inverter de sinal quando você ignora a gravidade.</p>
+</div>
+
+<div class="layout">
+  <div>
+    <div class="card">
+      <h3>Controles</h3>
+      <label for="b">Força do confundimento <output id="bOut"></output></label>
+      <input id="b" type="range" min="0" max="4" step="0.1" value="2.2">
+      <p class="hint">Quanto a gravidade influencia a escolha do tratamento. 0 = A e B sorteados 50/50. Valores altos = A vai quase só para os graves.</p>
+
+      <label for="efeito">Efeito verdadeiro de A <output id="eOut"></output></label>
+      <input id="efeito" type="range" min="0" max="1.5" step="0.1" value="0.5">
+      <p class="hint">Coeficiente logit usado na simulação (OR = e<sup>coeficiente</sup>).</p>
+
+      <div class="btns">
+        <button class="primary" id="play">▶ Animar</button>
+        <button data-b="0">Sem confundimento</button>
+        <button data-b="2.2">Caso do estudo</button>
+        <button data-b="4">Extremo</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Como ler</h3>
+      <p class="explain" style="margin:0">Se A vence nos dois estratos (Leve e Grave) mas perde no Total, é o paradoxo de Simpson. A causa é o confundimento: os casos graves têm sucesso menor e A é usado mais neles. O OR ajustado compara A e B dentro de cada nível de gravidade e recupera o efeito verdadeiro.</p>
+    </div>
+  </div>
+
+  <div>
+    <div class="kpis">
+      <div class="kpi k1"><small>OR bruto (ignora a gravidade)</small><div id="kBruto"></div></div>
+      <div class="kpi k2"><small>OR ajustado por gravidade</small><div id="kAjust"></div></div>
+      <div class="kpi k3"><small>OR verdadeiro (simulação)</small><div id="kVerd"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="head"><h3>Taxa de sucesso por grupo</h3><span id="selo" class="badge off"></span></div>
+      <svg id="chart" viewBox="0 0 640 340" role="img" aria-label="Taxa de sucesso por grupo e tratamento"></svg>
+    </div>
+
+    <div class="card">
+      <h3>Tabela e composição</h3>
+      <table>
+        <thead><tr><th>Grupo</th><th>Tratamento A</th><th>Tratamento B</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <p class="explain" id="comp"></p>
+    </div>
+  </div>
+</div>
+<div class="footer">Dados 100% simulados no navegador (semente 2027, n = 20.000). Nenhum dado de paciente.</div>
+
+<script>
+// CORE_START ----------------------------------------------------------
+// Gerador pseudoaleatório com semente (mulberry32): mesma semente, mesma sequência.
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
+  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const plogis = x => 1/(1+Math.exp(-x));
+
+// Simula e devolve contagens N[grave][A][sucesso].
+// Mesma lógica do R: grave -> tratamento -> sucesso (causa antes do efeito).
+// Cada linha sempre consome 3 sorteios, então mexer no slider muda os limiares, não a sequência.
+function simular(b, efeito, n = 20000, seed = 2027){
+  const rnd = mulberry32(seed);
+  const N = [[[0,0],[0,0]],[[0,0],[0,0]]];
+  for(let i=0;i<n;i++){
+    const u1=rnd(), u2=rnd(), u3=rnd();
+    const g = u1 < 0.5 ? 1 : 0;
+    const a = u2 < plogis(-b/2 + b*g) ? 1 : 0;
+    const s = u3 < plogis(1.9 + efeito*a - 1.5*g) ? 1 : 0;
+    N[g][a][s]++;
+  }
+  return N;
+}
+
+// Resolve A x = y por eliminação de Gauss (sistemas pequenos: 2x2 ou 3x3).
+function resolver(A, y){
+  const p=y.length, M=A.map((r,i)=>[...r,y[i]]);
+  for(let i=0;i<p;i++){
+    let piv=i; for(let r=i+1;r<p;r++) if(Math.abs(M[r][i])>Math.abs(M[piv][i])) piv=r;
+    [M[i],M[piv]]=[M[piv],M[i]];
+    for(let r=i+1;r<p;r++){const f=M[r][i]/M[i][i]; for(let c=i;c<=p;c++) M[r][c]-=f*M[i][c];}
+  }
+  const x=new Array(p).fill(0);
+  for(let i=p-1;i>=0;i--){let s=M[i][p]; for(let c=i+1;c<p;c++) s-=M[i][c]*x[c]; x[i]=s/M[i][i];}
+  return x;
+}
+
+// Regressão logística por Newton-Raphson (IRLS) em dados agrupados.
+// grupos: [{x:[1,a,(g)], n:total, s:sucessos}]. Devolve os coeficientes.
+function logistica(grupos){
+  const p=grupos[0].x.length; let beta=new Array(p).fill(0);
+  for(let it=0;it<30;it++){
+    const H=Array.from({length:p},()=>new Array(p).fill(0)), grad=new Array(p).fill(0);
+    for(const G of grupos){
+      if(G.n===0) continue;
+      const mu=plogis(G.x.reduce((s,xi,i)=>s+xi*beta[i],0)), w=G.n*mu*(1-mu);
+      for(let i=0;i<p;i++){ grad[i]+=G.x[i]*(G.s-G.n*mu);
+        for(let j=0;j<p;j++) H[i][j]+=w*G.x[i]*G.x[j]; }
+    }
+    const passo=resolver(H,grad); beta=beta.map((bi,i)=>bi+passo[i]);
+    if(Math.max(...passo.map(Math.abs))<1e-10) break;
+  }
+  return beta;
+}
+
+// Tudo que a tela precisa, a partir das contagens.
+function analisar(N, efeito){
+  const tot=(g,a)=>N[g][a][0]+N[g][a][1];
+  const taxa=(s,n)=> n>0 ? s/n : NaN;
+  const T={}; // taxas
+  for(const [nome,g] of [["Leve",0],["Grave",1]]){
+    T[nome]={A:taxa(N[g][1][1],tot(g,1)), B:taxa(N[g][0][1],tot(g,0))};
+  }
+  const nA=tot(0,1)+tot(1,1), nB=tot(0,0)+tot(1,0);
+  T.Total={A:taxa(N[0][1][1]+N[1][1][1],nA), B:taxa(N[0][0][1]+N[1][0][1],nB)};
+
+  const bruto=[], ajust=[];
+  for(const a of [0,1]){
+    bruto.push({x:[1,a], n:tot(0,a)+tot(1,a), s:N[0][a][1]+N[1][a][1]});
+    for(const g of [0,1]) ajust.push({x:[1,a,g], n:tot(g,a), s:N[g][a][1]});
+  }
+  const orBruto=Math.exp(logistica(bruto)[1]), orAjust=Math.exp(logistica(ajust)[1]);
+
+  // Paradoxo: A-B com o mesmo sinal nos dois estratos e sinal OPOSTO no total.
+  const dif=k=>T[k].A-T[k].B;
+  const paradoxo = Math.sign(dif("Leve"))===Math.sign(dif("Grave")) &&
+                   Math.sign(dif("Total"))!==Math.sign(dif("Leve"));
+  return {T, orBruto, orAjust, orVerd:Math.exp(efeito), paradoxo,
+          pgA:nA>0?tot(1,1)/nA:NaN, pgB:nB>0?tot(1,0)/nB:NaN};
+}
+// CORE_END ------------------------------------------------------------
+
+// ---- Interface ----
+const $ = id => document.getElementById(id);
+const f2 = x => x.toFixed(2).replace(".",",");
+const pct = x => (100*x).toFixed(1).replace(".",",")+"%";
+const GRUPOS=["Leve","Grave","Total"], COR={A:"#2563eb",B:"#f59e0b"};
+const X0=70, W=540, BASE=290, ALT=250, BW=62;
+
+// Desenha o esqueleto do gráfico uma vez; depois só atualiza as barras (permite transição suave).
+(function montar(){
+  let h="";
+  for(const v of [0,.25,.5,.75,1]){
+    const y=BASE-ALT*v;
+    h+=`<line x1="${X0}" x2="${X0+W}" y1="${y}" y2="${y}" stroke="#e2e8f0"/>
+        <text x="${X0-8}" y="${y+4}" text-anchor="end" font-size="11" fill="#64748b">${Math.round(100*v)}%</text>`;
+  }
+  GRUPOS.forEach((g,i)=>{
+    const cx=X0+W*(i+.5)/3;
+    h+=`<text x="${cx}" y="${BASE+22}" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">${g}</text>`;
+    ["A","B"].forEach((t,j)=>{
+      const x=cx+(j===0?-BW-3:3);
+      h+=`<rect class="bar" id="r${g}${t}" x="${x}" width="${BW}" y="${BASE}" height="0" rx="4" fill="${COR[t]}"/>
+          <text id="t${g}${t}" x="${x+BW/2}" y="${BASE-6}" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a"></text>`;
+    });
+  });
+  h+=`<rect x="${X0}" y="6" width="12" height="12" rx="3" fill="${COR.A}"/><text x="${X0+18}" y="16" font-size="12" fill="#334155">Tratamento A</text>
+      <rect x="${X0+120}" y="6" width="12" height="12" rx="3" fill="${COR.B}"/><text x="${X0+138}" y="16" font-size="12" fill="#334155">Tratamento B</text>`;
+  $("chart").innerHTML=h;
+})();
+
+function render(){
+  const b=+$("b").value, efeito=+$("efeito").value;
+  $("bOut").textContent=f2(b); $("eOut").textContent=f2(efeito);
+  const R=analisar(simular(b,efeito),efeito);
+
+  $("kBruto").textContent=f2(R.orBruto);
+  $("kAjust").textContent=f2(R.orAjust);
+  $("kVerd").textContent=f2(R.orVerd);
+
+  const s=$("selo");
+  s.className="badge "+(R.paradoxo?"on":"off");
+  s.textContent="Paradoxo de Simpson: "+(R.paradoxo?"SIM":"não");
+
+  let linhas="";
+  for(const g of GRUPOS) for(const t of ["A","B"]){
+    const v=R.T[g][t], h=isNaN(v)?0:ALT*v;
+    const r=$("r"+g+t); r.style.y=(BASE-h)+"px"; r.style.height=h+"px";
+    r.setAttribute("y",BASE-h); r.setAttribute("height",h);
+    const tx=$("t"+g+t); tx.setAttribute("y",BASE-h-6); tx.textContent=isNaN(v)?"":pct(v);
+  }
+  for(const g of GRUPOS)
+    linhas+=`<tr><td>${g}</td><td>${pct(R.T[g].A)}</td><td>${pct(R.T[g].B)}</td></tr>`;
+  $("tbody").innerHTML=linhas;
+  $("comp").innerHTML=`Origem do confundimento: <b>${Math.round(100*R.pgA)}%</b> dos tratados com A eram graves, contra <b>${Math.round(100*R.pgB)}%</b> dos tratados com B.`;
+}
+
+$("b").addEventListener("input",render);
+$("efeito").addEventListener("input",render);
+document.querySelectorAll("button[data-b]").forEach(btn=>btn.addEventListener("click",()=>{
+  stop(); $("b").value=btn.dataset.b; render();
+}));
+
+// Animação: varre a força do confundimento de 0 a 4 (boa para gravar um GIF do post).
+let timer=null;
+function stop(){ if(timer){clearInterval(timer);timer=null;} $("play").textContent="▶ Animar"; }
+$("play").addEventListener("click",()=>{
+  if(timer){stop();return;}
+  $("play").textContent="⏸ Pausar"; $("b").value=0; render();
+  timer=setInterval(()=>{
+    const v=Math.round((+$("b").value+0.1)*10)/10;
+    if(v>4){stop();return;}
+    $("b").value=v; render();
+  },160);
+});
+render();
+</script>
+</body>
+</html>
