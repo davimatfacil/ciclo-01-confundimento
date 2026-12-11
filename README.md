@@ -36,7 +36,8 @@ Desfecho: sucesso do tratamento.
 
 Depois do ajuste, a ordem do total se inverte e fica coerente com os estratos.
 
-> TODO (manhã): refazer as contas à mão no caderno e anexar uma foto ou transcrição aqui.
+> Refazer as contas à mão no caderno e anexar uma foto ou transcrição aqui.
+> ![Padronização](figuras/padronizacao_manual.png
 
 ## 4. DAG
 
