@@ -50,7 +50,7 @@ Gravidade da pedra ──► Tratamento
 
 Gravidade é causa comum de Tratamento e Sucesso, então é confundidor. Ajustar por ela **fecha o caminho de confundimento** (backdoor).
 
-> TODO: desenhar o DAG (dagitty.net) e salvar em `figuras/dag.png`.
+![DAG](figuras/dag.png)
 
 ## 5. Quando NÃO estratificar
 
