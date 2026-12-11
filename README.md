@@ -104,7 +104,11 @@ A vence nos dois estratos e perde no total: paradoxo de Simpson.
 
 ## 8. App/painel mínimo
 
-> TODO: Shiny com um controle deslizante para "quanto a gravidade influencia a escolha do tratamento" e a inversão aparecendo ao vivo.
+## 8. App interativo
+
+**[Abrir o app](https://davimatfacil.github.io/ciclo-01-confundimento/)**: mexa na força do confundimento e veja o paradoxo de Simpson aparecer. Com o controle em 0 (sem confundimento) o paradoxo some. Ele aparece a partir de cerca de 1,4 e fica mais forte conforme o valor sobe.
+
+Roda direto no navegador, com dados 100% simulados (semente 2027, n = 20.000). Código em `docs/index.html`.
 
 ## 9. Retrospectiva
 
