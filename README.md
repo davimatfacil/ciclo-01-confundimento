@@ -4,6 +4,8 @@
 > Janela do ciclo: 30/11/2026 a 14/12/2026.
 > Apenas dados simulados ou públicos. Nenhum dado de paciente.
 
+**[Abrir o app interativo](https://davimatfacil.github.io/ciclo-01-confundimento/)**: veja o paradoxo de Simpson aparecer ao mexer na força do confundimento.
+
 ## 1. Pergunta do projeto
 
 Por que uma associação pode **inverter de sinal** quando estratificamos por uma terceira variável, e como decidir qual resultado (agregado ou estratificado) responde à pergunta causal?
@@ -121,10 +123,12 @@ Roda direto no navegador, com dados 100% simulados (semente 2027, n = 20.000). C
 ciclo-01-confundimento/
 ├── README.md
 ├── R/
-│   └── 01_simulacao.ipynb
+│   ├── 01_simulacao.ipynb
+│   └── 02_padronizacao.ipynb
 ├── dados/        # só dados simulados
-├── figuras/
-└── app/          # a criar
+├── docs/         # o app em HTML (GitHub Pages)
+│   └── index.html
+└── figuras/
 ```
 
 ## Referências
@@ -132,3 +136,4 @@ ciclo-01-confundimento/
 - Pearl, J. *Causality* (2009) e *The Book of Why* (2018).
 - Charig et al. (1986), *BMJ*.
 - Hernán & Robins, *Causal Inference: What If*.
+
