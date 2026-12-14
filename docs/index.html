@@ -5,59 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Paradoxo de Simpson ao vivo</title>
 <style>
-:root{--bg:#f4f6fb;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;
-      --A:#2563eb;--B:#f59e0b;--ok:#16a34a;--bad:#dc2626;}
+:root{--bg:#fff;--ink:#222;--mut:#666;--line:#d9d9d9;--soft:#f5f5f3;
+      --A:#2c5d8a;--B:#c2702e;--bad:#a8322d;--ok:#3d7a3d;}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);
-     font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
-.hero{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);color:#fff;padding:28px 40px;}
-.tag{display:inline-block;background:rgba(255,255,255,.14);border-radius:999px;padding:3px 12px;font-size:12px;margin-bottom:10px}
-.hero h1{margin:0;font-size:26px;letter-spacing:-.3px}
-.hero p{margin:6px 0 0;color:#cbd5e1;font-size:14px}
-.layout{display:grid;grid-template-columns:320px 1fr;gap:24px;padding:24px 40px;max-width:1200px;margin:0 auto}
-@media(max-width:900px){.layout{grid-template-columns:1fr;padding:16px}.hero{padding:22px 16px}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;
-      box-shadow:0 1px 3px rgba(15,23,42,.06);margin-bottom:20px}
-.card h3{margin:0 0 14px;font-size:15px}
+     font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;}
+.topo{max-width:1200px;margin:0 auto;padding:28px 40px 16px;border-bottom:1px solid var(--line)}
+.tag{color:var(--mut);font-size:12.5px;margin-bottom:6px}
+.topo h1{margin:0;font-size:24px;font-weight:600}
+.topo p{margin:6px 0 0;color:var(--mut);font-size:14.5px}
+.layout{display:grid;grid-template-columns:300px 1fr;gap:28px;padding:24px 40px;max-width:1200px;margin:0 auto}
+@media(max-width:900px){.layout{grid-template-columns:1fr;padding:16px}.topo{padding:20px 16px 12px}}
+.card{border:1px solid var(--line);border-radius:4px;padding:18px;margin-bottom:20px}
+.card h3{margin:0 0 12px;font-size:15px;font-weight:600}
+.lado .card{background:var(--soft);border-color:transparent}
 label{display:flex;justify-content:space-between;font-size:13.5px;font-weight:600;margin-top:6px}
-label output{color:var(--A);font-variant-numeric:tabular-nums}
+label output{font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;accent-color:var(--A);margin:8px 0 2px}
 .hint{color:var(--mut);font-size:12.5px;line-height:1.5;margin:4px 0 16px}
-.btns{display:flex;flex-wrap:wrap;gap:8px}
-button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:8px;
-       padding:7px 12px;cursor:pointer}
-button:hover{border-color:var(--A);color:var(--A)}
-button.primary{background:var(--A);color:#fff;border-color:var(--A)}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
-@media(max-width:700px){.kpis{grid-template-columns:1fr}}
-.kpi{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--line);
-     border-radius:14px;padding:16px 18px;box-shadow:0 1px 3px rgba(15,23,42,.06)}
-.kpi small{color:var(--mut);font-size:12.5px}
-.kpi div{font-size:30px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
-.k1{border-top-color:var(--B)}.k2{border-top-color:var(--A)}.k3{border-top-color:var(--ok)}
-.head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:13px;border:1px solid #bbb;background:#fff;border-radius:3px;
+       padding:6px 11px;cursor:pointer}
+button:hover{background:#eee}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:4px;margin-bottom:20px}
+.kpi{padding:14px 18px}
+.kpi+.kpi{border-left:1px solid var(--line)}
+@media(max-width:700px){.kpis{grid-template-columns:1fr}.kpi+.kpi{border-left:0;border-top:1px solid var(--line)}}
+.kpi div{font-size:28px;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi small{color:var(--mut);font-size:12.5px;display:block;margin-top:2px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:8px}
 .head h3{margin:0}
-.badge{padding:8px 16px;border-radius:999px;font-weight:600;font-size:14px;transition:background .3s,color .3s}
-.on{background:#fee2e2;color:var(--bad)}.off{background:#dcfce7;color:var(--ok)}
+.badge{font-weight:600;font-size:14px}
+.on{color:var(--bad)}.off{color:var(--ok)}
 svg{width:100%;height:auto;display:block}
 svg rect.bar{transition:y .35s ease,height .35s ease}
 svg text{font-family:inherit}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums}
-th{color:var(--mut);font-size:12.5px}
-.explain{font-size:13.5px;color:#334155;line-height:1.6;margin:10px 0 0}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums}
+th{color:var(--mut);font-size:12.5px;font-weight:600}
+.explain{font-size:13.5px;line-height:1.6;margin:10px 0 0}
 .footer{color:var(--mut);font-size:12px;padding:0 40px 28px;max-width:1200px;margin:0 auto}
 </style>
 </head>
 <body>
-<div class="hero">
+<div class="topo">
   <div class="tag">Ciclo 01 · Projetos quinzenais 2027</div>
   <h1>Confundimento e Paradoxo de Simpson</h1>
   <p>Mexa nos controles e veja a associação inverter de sinal quando você ignora a gravidade.</p>
 </div>
 
 <div class="layout">
-  <div>
+  <div class="lado">
     <div class="card">
       <h3>Controles</h3>
       <label for="b">Força do confundimento <output id="bOut"></output></label>
@@ -83,9 +82,9 @@ th{color:var(--mut);font-size:12.5px}
 
   <div>
     <div class="kpis">
-      <div class="kpi k1"><small>OR bruto (ignora a gravidade)</small><div id="kBruto"></div></div>
-      <div class="kpi k2"><small>OR ajustado por gravidade</small><div id="kAjust"></div></div>
-      <div class="kpi k3"><small>OR verdadeiro (simulação)</small><div id="kVerd"></div></div>
+      <div class="kpi"><div id="kBruto"></div><small>OR bruto (ignora a gravidade)</small></div>
+      <div class="kpi"><div id="kAjust"></div><small>OR ajustado por gravidade</small></div>
+      <div class="kpi"><div id="kVerd"></div><small>OR verdadeiro (simulação)</small></div>
     </div>
 
     <div class="card">
@@ -190,7 +189,7 @@ function analisar(N, efeito){
 const $ = id => document.getElementById(id);
 const f2 = x => x.toFixed(2).replace(".",",");
 const pct = x => (100*x).toFixed(1).replace(".",",")+"%";
-const GRUPOS=["Leve","Grave","Total"], COR={A:"#2563eb",B:"#f59e0b"};
+const GRUPOS=["Leve","Grave","Total"], COR={A:"#2c5d8a",B:"#c2702e"};
 const X0=70, W=540, BASE=290, ALT=250, BW=62;
 
 // Desenha o esqueleto do gráfico uma vez; depois só atualiza as barras (permite transição suave).
@@ -198,20 +197,20 @@ const X0=70, W=540, BASE=290, ALT=250, BW=62;
   let h="";
   for(const v of [0,.25,.5,.75,1]){
     const y=BASE-ALT*v;
-    h+=`<line x1="${X0}" x2="${X0+W}" y1="${y}" y2="${y}" stroke="#e2e8f0"/>
-        <text x="${X0-8}" y="${y+4}" text-anchor="end" font-size="11" fill="#64748b">${Math.round(100*v)}%</text>`;
+    h+=`<line x1="${X0}" x2="${X0+W}" y1="${y}" y2="${y}" stroke="#e6e6e6"/>
+        <text x="${X0-8}" y="${y+4}" text-anchor="end" font-size="11" fill="#666">${Math.round(100*v)}%</text>`;
   }
   GRUPOS.forEach((g,i)=>{
     const cx=X0+W*(i+.5)/3;
-    h+=`<text x="${cx}" y="${BASE+22}" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">${g}</text>`;
+    h+=`<text x="${cx}" y="${BASE+22}" text-anchor="middle" font-size="13" font-weight="600" fill="#222">${g}</text>`;
     ["A","B"].forEach((t,j)=>{
       const x=cx+(j===0?-BW-3:3);
-      h+=`<rect class="bar" id="r${g}${t}" x="${x}" width="${BW}" y="${BASE}" height="0" rx="4" fill="${COR[t]}"/>
-          <text id="t${g}${t}" x="${x+BW/2}" y="${BASE-6}" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a"></text>`;
+      h+=`<rect class="bar" id="r${g}${t}" x="${x}" width="${BW}" y="${BASE}" height="0" rx="1" fill="${COR[t]}"/>
+          <text id="t${g}${t}" x="${x+BW/2}" y="${BASE-6}" text-anchor="middle" font-size="12" font-weight="600" fill="#222"></text>`;
     });
   });
-  h+=`<rect x="${X0}" y="6" width="12" height="12" rx="3" fill="${COR.A}"/><text x="${X0+18}" y="16" font-size="12" fill="#334155">Tratamento A</text>
-      <rect x="${X0+120}" y="6" width="12" height="12" rx="3" fill="${COR.B}"/><text x="${X0+138}" y="16" font-size="12" fill="#334155">Tratamento B</text>`;
+  h+=`<rect x="${X0}" y="6" width="12" height="12" rx="0" fill="${COR.A}"/><text x="${X0+18}" y="16" font-size="12" fill="#444">Tratamento A</text>
+      <rect x="${X0+120}" y="6" width="12" height="12" rx="0" fill="${COR.B}"/><text x="${X0+138}" y="16" font-size="12" fill="#444">Tratamento B</text>`;
   $("chart").innerHTML=h;
 })();
 
