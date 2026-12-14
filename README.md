@@ -112,10 +112,28 @@ Roda direto no navegador, com dados 100% simulados (semente 2027, n = 20.000). C
 
 ## 9. Retrospectiva
 
-- O que funcionou:
-- O que foi difícil:
-- O que eu faria diferente:
-- Ligação com o próximo ciclo (vazamento de dados de propósito):
+**O que funcionou**
+
+- Fazer o exemplo à mão antes do código. Com os dados dos cálculos renais a padronização cabe em duas contas, e o notebook `02_padronizacao` só confirmou os mesmos números (bruto −4,6 p.p., ajustado +5,4 p.p.).
+- Simular com o efeito verdadeiro conhecido de antemão (OR = e^0,5 ≈ 1,65). Assim deu para ver que o modelo bruto erra até o sinal (OR 0,77) e que o ajustado acerta (OR 1,66).
+- Gerar as variáveis na ordem do DAG (gravidade → tratamento → sucesso) e escrever a checagem de vazamento no próprio notebook, antes de rodar qualquer modelo.
+- Transformar o resultado em coisa que dá para mexer: no app, com a força do confundimento em 0 o paradoxo some, e ele aparece por volta de 1,4.
+- Fechar o ciclo com três entregas: o app, o post no meu site e o post no LinkedIn.
+
+**O que foi difícil**
+
+- Separar duas coisas que mexem no OR ao mesmo tempo: o confundimento e a não-colapsabilidade do OR (bruto e ajustado diferem mesmo sem confundimento).
+- Fazer o app rodar só no navegador, sem R: a simulação e a regressão logística tiveram de ser reescritas em JavaScript.
+
+**O que eu faria diferente**
+
+- Fechar a seção 5 (exemplo de colisor e de mediador) dentro do ciclo. Ela ficou como TODO.
+- Começar o código mais cedo. O README é de 02/12, a simulação entrou em 07/12 e a padronização, o DAG e o app ficaram todos para 11/12.
+- Deixar o botão "Abrir no Colab" nos dois notebooks (hoje só o `02_padronizacao` tem).
+
+**Ligação com o próximo ciclo (vazamento de dados de propósito)**
+
+Neste ciclo a pergunta foi "por qual variável ajustar?", e o DAG respondeu: pela causa comum medida antes do tratamento. No ciclo 2 a pergunta vira "qual variável não pode entrar no modelo?". Vou fazer o erro de propósito: colocar no modelo uma variável que só existe depois do desfecho, ou que é derivada dele, e mostrar como as métricas ficam boas demais e por quê. A regra que liga os dois ciclos é a mesma: a ordem no tempo, desenhada no DAG, decide o que pode entrar.
 
 ## 10. Estrutura do repositório
 
